@@ -1,0 +1,39 @@
+{
+  "private": true,
+  "name": "asterism-daily-sky",
+  "version": "0.0.18",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "deploy": "npm run type-check && npm run test && devvit upload",
+    "dev": "devvit playtest",
+    "lint": "eslint 'src/**/*.ts'",
+    "login": "devvit login",
+    "prettier": "prettier --write .",
+    "test:types": "tsc -p tools/tsconfig.shared.json && tsc -p tools/tsconfig.server.json && tsc -p tools/tsconfig.client.json && tsc -p tools/tsconfig.vite.json",
+    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test tests/*.test.ts",
+    "type-check": "tsc -p tools/tsconfig.shared.json && tsc -p tools/tsconfig.server.json && tsc -p tools/tsconfig.client.json && tsc -p tools/tsconfig.vite.json",
+    "test": "npm run test:unit"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@devvit/start": "0.15.4",
+    "@devvit/web": "0.15.4",
+    "@hono/node-server": "2.1.6",
+    "devvit": "0.15.4",
+    "hono": "4.13.17"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.13.3",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.7"
+  }
+}

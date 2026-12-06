@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "customConditions": [
+      "browser"
+    ],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2023"
+    ]
+  },
+  "include": [
+    "../src/client/**/*",
+    "../src/shared/**/*"
+  ]
+}

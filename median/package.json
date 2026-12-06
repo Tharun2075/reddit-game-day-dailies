@@ -1,0 +1,37 @@
+{
+  "private": true,
+  "name": "median-daily-ag",
+  "version": "0.0.24",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "type-check": "tsc --build",
+    "test": "vitest run tests",
+    "dev": "devvit playtest",
+    "deploy": "npm run type-check && npm test && npm run build && devvit upload",
+    "login": "devvit login"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@devvit/start": "0.15.4",
+    "@devvit/web": "0.15.4",
+    "@hono/node-server": "2.1.6",
+    "devvit": "0.15.4",
+    "hono": "4.13.17",
+    "obscenity": "0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.7",
+    "vitest": "5.1.1"
+  }
+}

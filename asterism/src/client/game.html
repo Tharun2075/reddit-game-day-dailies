@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>ASTERISM — Daily Community Constellation Puzzle</title>
+<style>
+  /* Reddit username credit */
+  .user-link {
+    background: none; border: 0; padding: 0; font: inherit; color: var(--gold);
+    cursor: pointer; text-decoration: underline; text-decoration-color: var(--border-bright); text-underline-offset: 3px;
+  }
+  .user-link:hover { text-decoration-color: var(--gold); }
+  .user-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+  button.thumb-wrap { display: block; padding: 0; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; font: inherit; color: inherit; }
+  button.thumb-wrap:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+  /* Share-as-comment preview */
+  .share-preview {
+    margin: 14px 0 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--glass-strong); color: var(--text); white-space: pre-wrap; text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5;
+  }
+  .share-note { color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
+
+  :root {
+    --bg-top: #081226;
+    --bg-mid: #050b19;
+    --bg-bot: #02050c;
+    --glass: rgba(12, 22, 44, 0.72);
+    --glass-strong: rgba(10, 18, 36, 0.92);
+    --glass-hover: rgba(24, 40, 74, 0.82);
+    --border: rgba(180, 212, 255, 0.14);
+    --border-bright: rgba(245, 200, 107, 0.45);
+    --text: #eef4ff;
+    --muted: #98aecf;
+    --dim: #63789b;
+    --gold: #f5c86b;
+    --gold-soft: rgba(245, 200, 107, 0.16);
+    --cool: #b8dcff;
+    --cool-soft: rgba(184, 220, 255, 0.14);
+    --danger: #ff808b;
+    --ok: #8ce6b8;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --trans: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Layout Shell */
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .prompt-title, .result-title, .preview-title, .modal h2 { font-family: ui-serif, 'New York', Georgia, 'Times New Roman', serif; letter-spacing: 0.01em; }
+  .pill, .stat-val, .vote-btn strong, #resultStars { font-variant-numeric: tabular-nums; }
+  .empty-card { grid-column: 1 / -1; text-align: center; padding: 28px 16px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .empty-card p { margin: 0; }
+  .empty-glyph { color: var(--gold); letter-spacing: 0.3em; font-size: 14px; }
+  .sound-btn { cursor: pointer; font: inherit; font-size: 12px; }
+  .sound-btn:focus-visible { outline: 2px solid var(--cool); outline-offset: 2px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    white-space: nowrap;
+  }
+
+  .pill strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .pill.gold {
+    border-color: var(--border-bright);
+    color: var(--gold);
+  }
+
+  /* Navigation Tabs */
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 0 14px 8px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--glass);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background var(--trans), color var(--trans), border-color var(--trans), transform var(--trans);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .nav-btn:hover {
+    background: var(--glass-hover);
+    color: var(--text);
+  }
+
+  .nav-btn:focus-visible,
+  .btn:focus-visible,
+  .icon-btn:focus-visible,
+  .vote-btn:focus-visible,
+  .vote-card:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .nav-btn[aria-selected="true"] {
+    background: rgba(245, 200, 107, 0.14);
+    border-color: var(--border-bright);
+    color: var(--gold);
+  }
+
+  .nav-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(245, 200, 107, 0.8);
+    display: none;
+    flex-shrink: 0;
+  }
+  .nav-btn.has-badge .nav-dot { display: inline-block; }
+
+  /* Main View Container */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .view.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* Sky Canvas Wrapper (Solve & Create) */
+  .sky-shell {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(28, 52, 102, 0.25), rgba(3, 7, 16, 0.85));
+  }
+
+  canvas.sky-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  canvas.sky-canvas:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -3px;
+  }
+
+  /* Top HUD Overlay inside Sky */
+  .sky-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .prompt-card {
+    pointer-events: auto;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    max-width: 100%;
+  }
+
+  .prompt-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .prompt-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .prompt-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prompt-sub .accent {
+    color: var(--cool);
+    font-weight: 600;
+  }
+
+  .prompt-sub .gold {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .tries-badge {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    flex-shrink: 0;
+  }
+
+  .tries-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .try-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cool);
+    box-shadow: 0 0 8px rgba(184, 220, 255, 0.55);
+    transition: background var(--trans), box-shadow var(--trans), transform var(--trans);
+  }
+
+  .try-dot.used {
+    background: rgba(152, 174, 207, 0.22);
+    box-shadow: none;
+    transform: scale(0.82);
+  }
+
+  .tries-label {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Hint Banner inside Sky */
+  .hint-banner {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(12, 22, 44, 0.88);
+    border: 1px solid var(--border-bright);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 16px;
+    line-height: 1.35;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease, transform 240ms ease;
+    text-align: center;
+    max-width: calc(100% - 24px);
+    z-index: 7;
+  }
+
+  .hint-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* First-time Ghost Hand Hint */
+  .ghost-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .ghost-hint.visible {
+    opacity: 1;
+  }
+
+  .ghost-pill {
+    background: rgba(8, 16, 34, 0.9);
+    border: 1px solid rgba(245, 200, 107, 0.55);
+    color: var(--text);
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+  }
+  .ghost-pill strong { color: var(--gold); }
+
+  .help-btn { min-width: 30px; justify-content: center; font-weight: 700; color: var(--cool); }
+  .hint-btn { color: var(--gold); }
+  .hint-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  /* left:50% leaves only half the width for shrink-to-fit; size to the text, capped at the sky width. */
+  .hint-banner, .toast { width: max-content; }
+  .result-card.howto-card { text-align: left; }
+  .howto-list li { padding-left: 2px; }
+  .howto-card .result-kicker, .howto-card .result-title { text-align: center; }
+  .howto-list { margin: 14px 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.4; color: var(--text); }
+  .howto-list strong { color: var(--gold); }
+  .atlas-back {
+    display: block; margin-top: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(245, 200, 107, 0.55); background: rgba(245, 200, 107, 0.14); color: var(--gold);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .atlas-back[hidden] { display: none; }
+
+  /* Bottom Control Dock */
+  .dock {
+    padding: 10px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .dock-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--trans), border-color var(--trans), transform var(--trans), opacity var(--trans);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--glass-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn.primary {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(245, 200, 107, 0.92), rgba(226, 168, 72, 0.92));
+    border-color: rgba(255, 224, 150, 0.7);
+    color: #0b1222;
+    font-weight: 700;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #fad684, #ebb75a);
+  }
+
+  .btn.secondary {
+    flex: 1;
+    background: rgba(184, 220, 255, 0.12);
+    border-color: rgba(184, 220, 255, 0.3);
+    color: var(--cool);
+  }
+
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background var(--trans), color var(--trans);
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--glass-hover);
+    color: var(--text);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  /* Create Form Controls */
+  .create-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .field-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .text-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 54px 10px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: rgba(8, 16, 34, 0.85);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color var(--trans);
+  }
+
+  .text-input::placeholder {
+    color: var(--dim);
+  }
+
+  .text-input:focus {
+    border-color: var(--border-bright);
+  }
+
+  .char-count {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--dim);
+    pointer-events: none;
+  }
+
+  .handle-input {
+    width: 116px;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 10px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: rgba(8, 16, 34, 0.85);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .form-error {
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 16px;
+    padding-left: 2px;
+  }
+
+  /* Vote View */
+  .vote-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 14px 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 12px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .section-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .vote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    gap: 10px;
+  }
+
+  .vote-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color var(--trans), transform var(--trans), background var(--trans);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .vote-card:hover {
+    border-color: rgba(184, 220, 255, 0.32);
+    transform: translateY(-1px);
+  }
+
+  .vote-card.voted {
+    border-color: var(--border-bright);
+    box-shadow: 0 0 22px rgba(245, 200, 107, 0.12);
+  }
+
+  .vote-card.is-leader .leader-tag {
+    display: inline-flex;
+  }
+
+  .thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: radial-gradient(circle at 50% 40%, #0d1d3c, #040914);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .thumb-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .leader-tag {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(245, 200, 107, 0.2);
+    border: 1px solid var(--border-bright);
+    color: var(--gold);
+    padding: 3px 7px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+
+  .vote-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .vote-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .vote-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .vote-btn {
+    margin-top: auto;
+    min-height: 44px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: rgba(184, 220, 255, 0.08);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
+  }
+
+  .vote-btn:hover {
+    background: rgba(184, 220, 255, 0.16);
+  }
+
+  .vote-btn.active {
+    background: rgba(245, 200, 107, 0.2);
+    border-color: var(--border-bright);
+    color: var(--gold);
+  }
+
+  /* Atlas View */
+  .atlas-shell {
+    position: relative;
+    flex: 1;
+    margin: 0 10px 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: #030711;
+  }
+
+  canvas.atlas-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  canvas.atlas-canvas:active {
+    cursor: grabbing;
+  }
+
+  .atlas-controls {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .atlas-info {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .atlas-card {
+    pointer-events: auto;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 13px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    max-width: 320px;
+  }
+
+  .atlas-card .title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .atlas-card .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Modal Backdrops (Result & Vote Preview) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 5, 14, 0.72);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .result-card,
+  .preview-card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    padding: 20px 18px 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(245, 200, 107, 0.08);
+    transform: translateY(14px) scale(0.97);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: center;
+  }
+
+  .modal-backdrop.open .result-card,
+  .modal-backdrop.open .preview-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .result-kicker {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .result-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .result-author {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .result-stars {
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin: 14px 0 12px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: rgba(184, 220, 255, 0.06);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px;
+  }
+
+  .stat-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .result-loop {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+
+  .result-next {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .result-next .btn {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .result-close-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    min-height: 44px;
+    cursor: pointer;
+    margin-top: 2px;
+  }
+
+  .result-close-link:hover {
+    color: var(--text);
+  }
+
+  /* Vote Preview Modal Specifics */
+  .preview-card {
+    border-color: var(--border);
+    padding: 16px;
+    text-align: left;
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .preview-title-wrap {
+    min-width: 0;
+  }
+
+  .preview-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .preview-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .preview-close-x {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: rgba(184, 220, 255, 0.06);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background var(--trans), color var(--trans);
+  }
+
+  .preview-close-x:hover {
+    background: var(--glass-hover);
+    color: var(--text);
+  }
+
+  .preview-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #040915;
+    margin-bottom: 14px;
+  }
+
+  .preview-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .preview-leader-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(245, 200, 107, 0.2);
+    border: 1px solid var(--border-bright);
+    color: var(--gold);
+    padding: 4px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    display: none;
+  }
+  .preview-leader-pill.show { display: inline-flex; }
+
+  .preview-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Footer & Hidden Debug Rollover */
+  .footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px max(6px, env(safe-area-inset-bottom));
+    font-size: 11px;
+    color: var(--dim);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  #footerInfo {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .debug-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(152, 174, 207, 0.35);
+    font-family: inherit;
+    font-size: 11px;
+    padding: 6px 9px;
+    min-height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color var(--trans), border-color var(--trans), background var(--trans);
+  }
+
+  .debug-btn:hover,
+  .debug-btn:focus-visible {
+    color: var(--gold);
+    border-color: var(--border);
+    background: var(--glass);
+  }
+
+  /* Toast (positioned dynamically above the active action bar) */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 124px;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--glass-strong);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease;
+    z-index: 80;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    max-width: calc(100% - 36px);
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive Tweaks */
+  @media (max-width: 420px) {
+    .brand-title { font-size: 14px; letter-spacing: 0.14em; }
+    .nav-btn { font-size: 12px; padding: 0 4px; }
+    .prompt-title { font-size: 15px; }
+    .handle-input { width: 96px; }
+  }
+
+  @media (min-width: 720px) {
+    .sky-shell, .atlas-shell { margin: 0 14px; }
+    .vote-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  }
+
+  /* Reduced Motion */
+  /* Taps fire at once on phones (no double-tap zoom wait). */
+  button, a, input, label, [role="button"], .prompt-card { touch-action: manipulation; }
+
+  /* Refused action: a short sideways shake, no new colour. */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.35s ease-in-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17L10 7L16 13L20 5" stroke="#b8dcff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="4" cy="17" r="2.2" fill="#f5c86b"/>
+          <circle cx="10" cy="7" r="2.5" fill="#ffffff"/>
+          <circle cx="16" cy="13" r="2.1" fill="#b8dcff"/>
+          <circle cx="20" cy="5" r="2.4" fill="#f5c86b"/>
+        </svg>
+      </div>
+      <span class="brand-title">ASTERISM</span>
+    </div>
+    <div class="meta-pills">
+      <div class="pill" id="datePill" aria-label="Current UTC date">UTC —</div>
+      <button class="pill sound-btn help-btn" id="helpBtn" type="button" aria-label="How to play">?</button>
+      <button class="pill sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound off. Turn on">🔇</button>
+      <div class="pill gold" id="streakPill" aria-label="Current daily streak">🔥 <strong>0</strong></div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav" role="tablist" aria-label="Game modes">
+    <button class="nav-btn" role="tab" id="tab-solve" data-view="solve" aria-selected="true">Solve</button>
+    <button class="nav-btn" role="tab" id="tab-create" data-view="create" aria-selected="false">Create</button>
+    <button class="nav-btn" role="tab" id="tab-vote" data-view="vote" aria-selected="false">Vote <span class="nav-dot"></span></button>
+    <button class="nav-btn" role="tab" id="tab-atlas" data-view="atlas" aria-selected="false">Sky Atlas <span class="nav-dot"></span></button>
+  </nav>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <!-- SOLVE / CREATE SHARED SKY VIEW -->
+    <section class="view active" id="view-sky" aria-label="Interactive night sky">
+      <div class="sky-shell">
+        <canvas
+          class="sky-canvas"
+          id="skyCanvas"
+          tabindex="0"
+          role="application"
+          aria-label="Interactive star map. Tap or click two stars to draw a line. On keyboard, use arrow keys to move between stars and Enter to connect."
+        ></canvas>
+
+        <!-- HUD Top -->
+        <div class="sky-hud-top">
+          <div class="prompt-card" id="promptCard">
+            <div class="prompt-label" id="promptLabel">Today's Puzzle</div>
+            <div class="prompt-title" id="promptTitle">The Sleepy Heron</div>
+            <div class="prompt-sub" id="promptSub">House sky · <span class="accent">6 lines</span></div>
+          </div>
+
+          <div class="tries-badge" id="triesBadge" aria-live="polite">
+            <div class="tries-dots" id="triesDots">
+              <span class="try-dot"></span>
+              <span class="try-dot"></span>
+              <span class="try-dot"></span>
+            </div>
+            <div class="tries-label" id="triesLabel">3 tries left</div>
+          </div>
+        </div>
+
+        <!-- Hint Banner -->
+        <div class="hint-banner" id="hintBanner" role="status" aria-live="polite"></div>
+
+        <!-- First play: the demo move is drawn on the canvas on two real stars; this pill labels it. -->
+        <div class="ghost-hint" id="ghostHint" aria-hidden="true">
+          <div class="ghost-pill"><strong>How to play</strong> · tap star 1, then star 2</div>
+        </div>
+      </div>
+
+      <!-- Solve Dock -->
+      <div class="dock" id="solveDock">
+        <div class="dock-row">
+          <button class="icon-btn" id="solveUndoBtn" aria-label="Undo last line">Undo</button>
+          <button class="icon-btn" id="solveClearBtn" aria-label="Clear all lines">Clear</button>
+          <button class="icon-btn hint-btn" id="solveHintBtn" aria-label="Show hint 1 of 3">Hint</button>
+          <button class="btn primary" id="solveSubmitBtn">Check Sky (0/6)</button>
+        </div>
+      </div>
+
+      <!-- Create Dock -->
+      <div class="dock" id="createDock" style="display:none;">
+        <div class="create-inputs">
+          <div class="field-wrap">
+            <input
+              type="text"
+              class="text-input"
+              id="createNameInput"
+              maxlength="30"
+              placeholder="Name tonight's constellation..."
+              aria-label="Constellation name"
+              autocomplete="off"
+            />
+            <span class="char-count" id="charCount">0/30</span>
+          </div>
+        </div>
+        <div class="form-error" id="createError" role="alert"></div>
+        <div class="dock-row">
+          <button class="icon-btn" id="createUndoBtn" aria-label="Undo last line">Undo</button>
+          <button class="icon-btn" id="createClearBtn" aria-label="Clear all lines">Clear</button>
+          <button class="btn primary" id="createSubmitBtn">Submit Entry (0/3+)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTE VIEW -->
+    <section class="view" id="view-vote" aria-label="Vote on tonight's constellations">
+      <div class="vote-scroll">
+        <div class="section-head">
+          <h2>Tonight's Community Sky</h2>
+          <span id="voteSubtitle">Top entry becomes tomorrow's puzzle</span>
+        </div>
+        <div class="vote-grid" id="voteGrid"></div>
+      </div>
+    </section>
+
+    <!-- SKY ATLAS VIEW -->
+    <section class="view" id="view-atlas" aria-label="Zoomable Sky Atlas of past winners">
+      <div class="atlas-shell">
+        <canvas
+          class="atlas-canvas"
+          id="atlasCanvas"
+          tabindex="0"
+          role="application"
+          aria-label="Sky Atlas of past winning constellations. Drag to pan and scroll or pinch to zoom."
+        ></canvas>
+        <div class="atlas-info">
+          <div class="atlas-card" id="atlasCard">
+            <div class="title" id="atlasCardTitle">Community Sky Atlas</div>
+            <div class="sub" id="atlasCardSub">Drag to pan · Pinch or scroll to zoom · Tap any figure</div>
+            <button class="atlas-back" id="atlasBackBtn" type="button" hidden>← Back to the puzzle</button>
+          </div>
+        </div>
+        <div class="atlas-controls">
+          <button class="icon-btn" id="atlasZoomIn" aria-label="Zoom in">+</button>
+          <button class="icon-btn" id="atlasZoomOut" aria-label="Zoom out">−</button>
+          <button class="icon-btn" id="atlasReset" aria-label="Fit all constellations in view">Fit</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer + Hidden Debug Rollover -->
+  <footer class="footer-bar" id="footerBar">
+    <span id="footerInfo">Tap a drawn line to remove it · Keys: Arrows + Enter</span>
+  </footer>
+</div>
+
+<!-- How to play (first play, and the ? button) -->
+<div class="modal-backdrop" id="howtoModal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+  <div class="result-card howto-card">
+    <div class="result-kicker">How to play</div>
+    <h2 class="result-title" id="howtoTitle">Find the hidden shape</h2>
+    <ol class="howto-list">
+      <li><strong>Goal:</strong> redraw the shape named at the top, using tonight's stars. You get 3 tries.</li>
+      <li><strong>Link stars:</strong> tap one star, then another, to draw a line. Tap a line twice to remove it.</li>
+      <li><strong>Stuck?</strong> Open the Sky Atlas to see the shape, then come back.</li>
+    </ol>
+    <div class="result-actions">
+      <button class="btn primary" id="howtoPlayBtn">Play</button>
+      <button class="btn secondary" id="howtoAtlasBtn">Open the Sky Atlas</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Card Modal -->
+<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="result-card">
+    <div class="result-kicker" id="resultKicker">Constellation Aligned</div>
+    <h2 class="result-title" id="resultTitle">The Sleepy Heron</h2>
+    <div class="result-author" id="resultAuthor">House sky</div>
+    <div class="result-stars" id="resultStars" aria-hidden="true">⭐⭐⭐⭐⭐⭐</div>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="resScore">6/6</div>
+        <div class="stat-lbl">Lines</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="resTries">1 try</div>
+        <div class="stat-lbl">Attempts</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="resStreak">🔥 1</div>
+        <div class="stat-lbl">Streak</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn primary" id="shareCommentBtn">Share as a comment</button>
+      <button class="btn secondary" id="shareSkyBtn">Copy result</button>
+      <p class="result-loop" id="resultLoop">Draw and name a sky, vote for a favorite, and the winner becomes tomorrow's puzzle.</p>
+      <div class="result-next" role="group" aria-label="What next">
+        <button class="btn secondary" id="goCreateBtn">Draw</button>
+        <button class="btn secondary" id="goVoteBtn">Vote</button>
+        <button class="btn secondary" id="goAtlasBtn">Sky Atlas</button>
+      </div>
+      <button class="result-close-link" id="closeResultBtn">Admire the sky</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vote Card Larger Preview Modal -->
+<div class="modal-backdrop" id="votePreviewModal" role="dialog" aria-modal="true" aria-labelledby="vpTitle">
+  <div class="preview-card">
+    <div class="preview-head">
+      <div class="preview-title-wrap">
+        <h2 class="preview-title" id="vpTitle">Constellation</h2>
+        <div class="preview-sub" id="vpSub">by u/stargazer · 6 lines</div>
+      </div>
+      <button class="preview-close-x" id="vpCloseBtn" aria-label="Close preview">✕</button>
+    </div>
+    <div class="preview-canvas-wrap">
+      <canvas class="preview-canvas" id="vpCanvas" aria-label="Large constellation preview"></canvas>
+      <span class="preview-leader-pill" id="vpLeaderPill">Leading</span>
+    </div>
+    <div class="preview-actions">
+      <button class="vote-btn" id="vpVoteBtn" aria-pressed="false">☆ Upvote · <strong>0</strong></button>
+    </div>
+  </div>
+</div>
+
+<!-- Share-as-comment preview: nothing is posted until the player confirms -->
+<div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="result-card">
+    <div class="result-kicker">Share to the thread</div>
+    <h2 class="result-title" id="shareTitle">Post this comment?</h2>
+    <div class="share-preview" id="sharePreview"></div>
+    <p class="share-note">It goes under this post, from your account. No spoilers: only your score.</p>
+    <div class="result-actions">
+      <button class="btn primary" id="shareConfirmBtn">Post comment</button>
+      <button class="result-close-link" id="shareCancelBtn">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./game.ts"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "crease-daily-ag",
+  "post": {
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {},
+  "permissions": {
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Post today's Crease",
+        "description": "Create today's Crease daily puzzle post.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/on/menu/new-post"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/on/app/install"
+  },
+  "scripts": {
+    "dev": "npm run watch"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "5,35 * * * *"
+      }
+    }
+  },
+  "dev": {
+    "subreddit": "crease_daily_ag_dev"
+  },
+  "settings": {
+    "subreddit": {
+      "streakFlair": {
+        "type": "boolean",
+        "label": "Show daily streak as user flair",
+        "helpText": "When on, finishing a daily sets the player's user flair to their Crease streak. This replaces any flair they already have here.",
+        "defaultValue": false
+      }
+    }
+  }
+}

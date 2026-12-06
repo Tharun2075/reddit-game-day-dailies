@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crease</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="modulepreload" href="splash.js">
+    <style>
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .splash {
+      width: min(440px, calc(100vw - 24px));
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .splash-specimen {
+      width: clamp(96px, 28vw, 132px);
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    .splash-copy {
+      display: grid;
+      gap: 7px;
+      justify-items: start;
+      min-width: 0;
+    }
+    .splash .brand-title {
+      font-size: 1.9rem;
+      margin: 0;
+      line-height: 1;
+    }
+    .splash-sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .splash-meta {
+      margin: 0;
+      color: var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      min-height: 1em;
+    }
+    .splash .btn {
+      min-height: 40px;
+      padding: 0 22px;
+    }
+    @media (max-width: 300px) {
+      .splash {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+      .splash-copy {
+        justify-items: center;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <main class="splash">
+      <canvas
+        class="splash-specimen"
+        id="specimen"
+        aria-label="Today's target hole pattern"
+      ></canvas>
+      <div class="splash-copy">
+        <h1 class="brand-title">CREASE</h1>
+        <span class="date-badge" id="dateBadge">Daily fold puzzle</span>
+        <p class="splash-sub" id="splashSub">
+          Fold the paper. Punch once. Match the holes.
+        </p>
+        <p class="splash-meta" id="splashMeta"></p>
+        <a
+          class="splash-meta"
+          id="todayLink"
+          href="https://www.reddit.com/"
+          hidden
+          >Today's Crease &rarr;</a
+        >
+        <button id="start-btn" type="button" class="btn btn-primary">
+          Play
+        </button>
+      </div>
+    </main>
+    <script src="splash.js" type="module"></script>
+  </body>
+</html>

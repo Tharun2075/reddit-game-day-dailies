@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [
+    "../src/server/**/*",
+    "../src/shared/**/*"
+  ]
+}

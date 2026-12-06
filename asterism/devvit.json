@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "asterism-daily-sky",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "creatorFlair": {
+        "type": "boolean",
+        "label": "Give winning creators a \"\u2726 Cartographer\" user flair",
+        "helpText": "When a player's drawing wins the nightly vote, set their user flair in this subreddit. Off by default.",
+        "defaultValue": false
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Asterism: post today's sky",
+        "description": "asterism-daily",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "label": "Asterism: remove a constellation",
+        "description": "Remove one of tonight's entries",
+        "location": [
+          "subreddit",
+          "post"
+        ],
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/remove-entry"
+      },
+      {
+        "label": "Asterism: approve next constellation",
+        "description": "Promote the next-ranked entry after a removed winner",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/approve-review"
+      }
+    ]
+  },
+  "forms": {
+    "removeEntry": "/internal/form/remove-entry",
+    "approveReview": "/internal/form/approve-review"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-rollover": {
+        "endpoint": "/internal/scheduler/daily",
+        "cron": "0 0 * * *"
+      },
+      "daily-catchup": {
+        "endpoint": "/internal/scheduler/daily",
+        "cron": "17 * * * *"
+      }
+    }
+  },
+  "dev": {
+    "subreddit": "asterism_daily_sk_dev"
+  }
+}
